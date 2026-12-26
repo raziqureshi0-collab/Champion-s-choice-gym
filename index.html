@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Champions Choice Gym — Digital Workout & Cardio Guide</title>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --card: #161a22;
+      --card-2: #1d222d;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2a3140;
+      --green: #16a34a;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+
+    header { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .top-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    h1 { margin: 0; font-size: 1.45rem; color: var(--accent); letter-spacing: 0.2px; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn { border: 1px solid var(--border); background: var(--card-2); color: var(--text); padding: 9px 13px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+    .btn.wa { background: var(--green); color: #fff; border-color: var(--green); }
+
+    .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin-top: 14px; }
+    .rule { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 0.84rem; font-weight: 500; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .tab { flex: 1 1 170px; background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 11px 12px; border-radius: 12px; font-weight: 700; cursor: pointer; text-align: center; font-size: 0.92rem; }
+    .tab.active { background: var(--accent); color: #111; border-color: var(--accent); }
+
+    .day-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .day-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+    .day-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .progress-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .progress-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; margin-bottom: 8px; }
+    .bar-wrap { height: 9px; background: #0f1218; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .guide-box { background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 12px; margin-bottom: 14px; font-size: 0.88rem; }
+    .guide-box strong { color: var(--accent); }
+
+    .ex-card { display: grid; grid-template-columns: 78px 1fr auto; gap: 12px; align-items: center; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-bottom: 9px; }
+    .ex-card.done { opacity: 0.72; border-color: rgba(22, 163, 74, 0.55); }
+    .svg-box { width: 78px; height: 64px; background: #101319; border-radius: 9px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); }
+    .ex-title { font-weight: 700; font-size: 0.96rem; }
+    .ex-meta { color: var(--accent); font-size: 0.83rem; font-weight: 600; margin-top: 2px; }
+    .ex-cue { color: var(--muted); font-size: 0.82rem; margin-top: 3px; }
+    .check-wrap input { width: 22px; height: 22px; accent-color: var(--green); cursor: pointer; }
+
+    .goal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .goal-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .goal-card h3 { margin: 0 0 4px; color: var(--accent); font-size: 1rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border: 1px solid var(--border); padding: 9px; text-align: left; }
+    th { background: var(--card-2); color: var(--accent); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; max-width: 440px; width: 100%; padding: 20px; text-align: center; }
+    #qrCanvas { margin: 12px auto; display: block; background: #fff; padding: 10px; border-radius: 12px; }
+
+    .poster-only { display: none; }
+    @media print {
+      body { background: #fff; color: #111; padding: 0; }
+      .wrap, header, .tabs, .day-bar, .panel, .modal-backdrop { display: none !important; }
+      .poster-only {
+        display: flex; flex-direction: column; justify-content: space-between;
+        width: 210mm; min-height: 297mm; padding: 16mm; margin: 0 auto;
+        border: 3px solid #111; text-align: center;
+      }
+      .poster-only h1 { color: #111; font-size: 28pt; margin: 0; }
+      .poster-qr { width: 220px; height: 220px; margin: 16px auto; border: 2px solid #111; }
+      .poster-rules { text-align: left; font-size: 13pt; line-height: 1.7; margin: 12px auto; max-width: 85%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="top-row">
+        <div>
+          <h1>Champions Choice Gym</h1>
+          <div class="sub">2nd Floor, Housing Board Chauraha, near Triveni Heights, Karond, Bhopal (462038) • Sunday Off</div>
+        </div>
+      </div>
+      <div class="rules">
+        <div class="rule">🚫 Outside shoes not allowed</div>
+        <div class="rule">🧺 Towel &amp; water bottle mandatory</div>
+        <div class="rule">🏋️ Re-rack plates &amp; dumbbells</div>
+        <div class="rule">🧼 Wipe benches &amp; machines</div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="openQrBtn">QR Code &amp; A4 Poster</button>
+        <button class="btn" id="resetProgBtn">Reset Checklist</button>
+        <a class="btn wa" href="https://wa.me/918878251074?text=Hi%20Coach%20Razi%2C%20I%20am%20a%20member%20at%20Champions%20Choice%20Gym." target="_blank" rel="noopener">WhatsApp Coach Razi</a>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Programs">
+      <button class="tab active" data-prog="beginner">Beginner</button>
+      <button class="tab" data-prog="intermediate">Intermediate</button>
+      <button class="tab" data-prog="advanced">Advanced</button>
+      <button class="tab" data-prog="cardio">Cardio + Strength</button>
+    </nav>
+
+    <div id="dayBar" class="day-bar"></div>
+
+    <main class="panel">
+      <div class="progress-box" id="progressBox">
+        <div class="progress-head">
+          <strong id="progressLabel">Progress: 0 / 0 done</strong>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
+      </div>
+      <div id="viewContainer"></div>
+    </main>
+  </div>
+
+  <!-- QR & Print Poster Modal -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal">
+      <h2 style="margin:0 0 6px;color:var(--accent);">Champions Choice Gym QR</h2>
+      <p style="margin:0 0 10px;color:var(--muted);font-size:0.86rem;">Members scan to open workout &amp; cardio plans.</p>
+      <canvas id="qrCanvas" width="210" height="210"></canvas>
+      <div id="qrUrlText" style="font-size:0.78rem;color:var(--muted);word-break:break-all;margin-bottom:12px;"></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn primary" id="printPosterBtn">Print Poster (A4)</button>
+        <button class="btn" id="closeQrBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print-Ready A4 Poster -->
+  <section class="poster-only" aria-hidden="true">
+    <div>
+      <div style="font-size:12pt;letter-spacing:2px;text-transform:uppercase;">Official Member Guide</div>
+      <h1>CHAMPIONS CHOICE GYM</h1>
+      <p style="font-size:12pt;margin:6px 0 0;">2nd Floor, Housing Board Chauraha, near Triveni Heights, Karond, Bhopal</p>
+    </div>
+    <div>
+      <img id="posterQrImg" class="poster-qr" alt="Gym QR Code" />
+      <div style="font-weight:700;font-size:14pt;">Scan for Beginner • Intermediate • Advanced • Cardio + Strength</div>
+    </div>
+    <div class="poster-rules">
+      <strong>Daily Gym Rules:</strong><br/>
+      • Outside shoes not allowed on the workout floor.<br/>
+      • Carry a personal towel and water bottle.<br/>
+      • Re-rack plates, dumbbells, and attachments after sets.<br/>
+      • Wipe machines/benches after use; no machine hogging.<br/>
+      • Coach Razi WhatsApp: +91 88782 51074 • Sunday Off
+    </div>
+  </section>
+
+  <script>
+    const SVG = {
+      chest: `<svg width="64" height="52" viewBox="0 0 64 52" fill="none"><circle cx="20" cy="26" r="6" stroke="#f59e0b" stroke-width="2.2"/><path d="M26 26h16M42 18v16M14 26h6" stroke="#f3f4f6" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      back: `<svg width="64" height="52" viewBox="0 0 64 52" fill="none"><path d="M12 16h40M32 16v22M20 26l12 12 12-12" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      shoulder: `<svg width="64" height="52" viewBox="0 0 64 52" fill="none"><circle cx="32" cy="14" r="5" stroke="#f3f4f6" stroke-width="2"/><path d="M32 19v19M14 22h36M14 17v10M50 17v10" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+      arms: `<svg width="64" height="52" viewBox="0 0 64 52" fill="none"><path d="M18 38V24l18-10 8 10" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="26" r="4" stroke="#f3f4f6" stroke-width="2"/></svg>`,
+      legs: `<svg width="64" height="52" viewBox="0 0 64 52" fill="none"><path d="M16 14h32M32 14v12l-10 18M32 26l10 18" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      prone: `<svg width="64" height="52" viewBox="0 0 64 52" fill="none"><path d="M10 34h34l10-10" stroke="#f3f4f6" stroke-width="2.5" stroke-linecap="round"/><path d="M40 34c0-10 8-14 12-12" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+      core: `<svg width="64" height="52" viewBox="0 0 64 52" fill="none"><path d="M12 38h40M18 38c6-12 16-14 26-8" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+      cardio: `<svg width="64" height="52" viewBox="0 0 64 52" fill="none"><circle cx="20" cy="36" r="9" stroke="#f59e0b" stroke-width="2.4"/><circle cx="46" cy="36" r="9" stroke="#f59e0b" stroke-width="2.4"/><path d="M20 36l12-16h14" stroke="#f3f4f6" stroke-width="2.4" stroke-linecap="round"/></svg>`
+    };
+
+    const PROGRAMS = {
+      beginner: {
+        days: [
+          { id: "mon", label: "Mon • Chest & Triceps", warmup: "Arm circles, band/shoulder mobility, 2 light warm-up sets; finish with chest & tricep stretch.", ex: [
+            ["Chest Press Machine", "3 × 12–15", "Control negative, full lockout", "chest"],
+            ["Incline Dumbbell Press", "3 × 12", "30° bench, elbows slightly tucked", "chest"],
+            ["Cable Rope Pushdown", "3 × 12–15", "Keep elbows pinned to ribs", "arms"]
+          ]},
+          { id: "tue", label: "Tue • Back & Biceps", warmup: "Cat-cow, scapular pulls, light lat pulldown; finish with lat doorway stretch.", ex: [
+            ["Lat Pulldown", "3 × 12–15", "Pull bar to upper chest", "back"],
+            ["Seated Cable Row", "3 × 12", "Squeeze shoulder blades", "back"],
+            ["Dumbbell Bicep Curl", "3 × 12–15", "No swinging torso", "arms"]
+          ]},
+          { id: "wed", label: "Wed • Shoulders & Core", warmup: "Rotator cuff rotations, light lateral raises; finish with child's pose.", ex: [
+            ["Machine Shoulder Press", "3 × 12", "Keep core braced", "shoulder"],
+            ["Lateral Raises", "3 × 15", "Lead with elbows", "shoulder"],
+            ["Floor Crunches & Planks", "3 × 15 / 30s", "Exhale on crunch, flat lower back", "core"]
+          ]},
+          { id: "thu", label: "Thu • Active Recovery", warmup: "5-min light walk + hip openers; keep intensity low.", ex: [
+            ["Cross Trainer / Spin Bike", "15–20 min", "Steady conversational pace", "cardio"],
+            ["Mobility & Stretching", "10 min", "Full-body gentle hold", "core"]
+          ]},
+          { id: "fri", label: "Fri • Legs", warmup: "Leg swings, bodyweight box squats; finish with quad & hamstring stretch.", ex: [
+            ["Leg Press", "3 × 12–15", "Do not lock knees hard", "legs"],
+            ["Prone Leg Curl (Lying)", "3 × 12–15", "Hips glued to pad, curl heels smoothly", "prone"],
+            ["Seated Calf Raises", "3 × 15–20", "Pause at bottom stretch", "legs"]
+          ]},
+          { id: "sat", label: "Sat • Bodyweight Circuit", warmup: "Jumping jacks & wrist mobility; finish with chest/shoulder stretch.", ex: [
+            ["Push-Ups (Knee/Standard)", "5 × 10", "Straight plank line", "chest"],
+            ["Assisted Pull-Ups / Inverted Row", "5 × 8–10", "Full hang to chin-over-bar", "back"],
+            ["Bench Dips", "5 × 10", "Stay close to bench", "arms"]
+          ]}
+        ]
+      },
+      intermediate: {
+        days: [
+          { id: "mon", label: "Mon • Chest & Triceps", warmup: "Warm-up sets + pec fly stretch; cool down with tricep overhead stretch.", ex: [
+            ["Barbell / Dumbbell Bench Press", "4 × 8–12", "Controlled descent", "chest"],
+            ["Incline Dumbbell Press", "3 × 10–12", "Upper chest focus", "chest"],
+            ["Cable Fly", "3 × 12–15", "Deep stretch, clean squeeze", "chest"],
+            ["Tricep Pushdown + Skull Crushers", "3 × 12", "Lock elbows at extension", "arms"]
+          ]},
+          { id: "tue", label: "Tue • Back & Biceps", warmup: "Dead hangs, band rows; cool down with lat stretch.", ex: [
+            ["Lat Pulldown (Wide)", "4 × 10–12", "Chest up", "back"],
+            ["Seated Cable Row", "3 × 10–12", "Pause 1s on contraction", "back"],
+            ["One-Arm Dumbbell Row", "3 × 10–12/side", "Neutral spine", "back"],
+            ["EZ-Bar Curl & Hammer Curl", "3 × 10–12", "Brachialis + peak", "arms"]
+          ]},
+          { id: "wed", label: "Wed • Shoulders, Traps & Core", warmup: "Shoulder dislocates, light front/side raises.", ex: [
+            ["Dumbbell Shoulder Press", "4 × 10", "Avoid excessive back arch", "shoulder"],
+            ["Lateral Raises", "4 × 12–15", "Controlled tempo", "shoulder"],
+            ["Shrugs", "3 × 12–15", "Elevate straight up", "shoulder"],
+            ["Crunches", "3 × 15–20", "Ribs to pelvis", "core"],
+            ["Leg Raises", "3 × 12–15", "Lower back pressed down", "core"],
+            ["Forearm Planks", "3 × 45–60s", "Glutes & abs tight", "core"]
+          ]},
+          { id: "thu", label: "Thu • Arms Focus", warmup: "Light cable curls & pushdowns.", ex: [
+            ["Barbell / EZ-Bar Curl", "4 × 10", "No momentum", "arms"],
+            ["Hammer Curl", "3 × 12", "Forearm & outer arm", "arms"],
+            ["Overhead Tricep Extension", "4 × 12", "Full stretch behind head", "arms"],
+            ["Parallel Bar Dips", "3 × 10–12", "Slight torso lean", "arms"]
+          ]},
+          { id: "fri", label: "Fri • Legs", warmup: "Goblet squats, glute bridges; cool down with hamstrings.", ex: [
+            ["Barbell Back Squat", "4 × 8–12", "Depth to parallel", "legs"],
+            ["45° Leg Press", "3 × 12", "Foot placement for quads", "legs"],
+            ["Prone Leg Curl (Lying)", "3 × 12–15", "Slow eccentric return", "prone"],
+            ["Leg Extension & Calf Raises", "3 × 15", "Squeeze top", "legs"]
+          ]},
+          { id: "sat", label: "Sat • Bodyweight Challenge", warmup: "Dynamic full-body mobility.", ex: [
+            ["Push-Ups", "10 × 10", "Consistent form", "chest"],
+            ["Pull-Ups", "10 × 6–10", "Dead hang start", "back"],
+            ["Dips", "10 × 8–12", "Controlled depth", "arms"]
+          ]}
+        ]
+      },
+      advanced: {
+        days: [
+          { id: "mon", label: "Mon • Chest & Triceps", warmup: "Progressive warm-up sets + thoracic rotation.", ex: [
+            ["Incline Barbell / Dumbbell Press", "4 × 8–10", "Heavy upper chest", "chest"],
+            ["Decline Barbell / Dumbbell Press", "4 × 8–12", "Lower chest sweep", "chest"],
+            ["Cable Fly + Push-Ups Finisher", "3 × 15", "Constant tension", "chest"],
+            ["Rope Pushdown + Overhead Ext.", "4 × 12", "Full tricep sweep", "arms"]
+          ]},
+          { id: "tue", label: "Tue • Back", warmup: "Lat activation + rear delt flys.", ex: [
+            ["Weighted Pull-Ups / Lat Pulldown", "4 × 8–12", "Drive elbows down", "back"],
+            ["Seated Cable Row", "4 × 10–12", "Mid-back thickness", "back"],
+            ["One-Arm Dumbbell Row", "4 × 10/side", "Heavy row, clean brace", "back"],
+            ["Chest-Supported / T-Bar Row", "3 × 10–12", "Lock torso", "back"]
+          ]},
+          { id: "wed", label: "Wed • Shoulders, Traps & Core", warmup: "Rotator cuff prep + rear delt warm-up.", ex: [
+            ["Seated Dumbbell / Machine Press", "4 × 8–10", "Strict vertical drive", "shoulder"],
+            ["Cable Lateral Raises", "4 × 12–15", "Constant tension", "shoulder"],
+            ["Barbell / Dumbbell Shrugs", "4 × 12", "No rolling shoulders", "shoulder"],
+            ["Crunches", "4 × 15–20", "Controlled top squeeze", "core"],
+            ["Lying / Hanging Leg Raises", "4 × 12–15", "No hip swing", "core"],
+            ["Forearm Planks", "4 × 60s", "Braced core", "core"]
+          ]},
+          { id: "thu", label: "Thu • Biceps + Triceps (Arms)", warmup: "Elbow/wrist mobility + light pump sets.", ex: [
+            ["Dumbbell Curl", "4 × 10–12", "Supinate at top", "arms"],
+            ["Cable Curl (Straight Bar)", "4 × 10–12", "Constant tension", "arms"],
+            ["EZ-Bar Curl", "4 × 10–12", "Strict form", "arms"],
+            ["Preacher Curl", "4 × 10–12", "Short-head peak", "arms"],
+            ["Hammer Curl", "4 × 10–12", "Brachioradialis", "arms"],
+            ["Tricep Rope Pushdown", "4 × 10–12", "Flare rope ends", "arms"],
+            ["Tricep Straight-Bar Pushdown", "4 × 10–12", "Heavy lockout", "arms"],
+            ["Overhead Dumbbell Extension", "4 × 10–12", "Deep stretch", "arms"],
+            ["EZ-Bar / Dumbbell Skull Crushers", "4 × 10–12", "Elbows fixed", "arms"],
+            ["Double Bar Dips / Cable Kickback", "4 × 10–12", "Finish triceps", "arms"]
+          ]},
+          { id: "fri", label: "Fri • Legs (Heavy)", warmup: "Hip mobility, ankle dorsiflexion, ramp-up sets.", ex: [
+            ["Barbell Squat / Super Squat Machine", "4 × 8–12", "Choose either one; full depth", "legs"],
+            ["45° Leg Press", "4 × 10–12", "Controlled knee travel", "legs"],
+            ["Walking / Dumbbell Lunges", "4 × 10–12/leg", "Long stride for glutes/quads", "legs"],
+            ["Leg Extension", "4 × 12–15", "1s squeeze at top", "legs"],
+            ["Prone Leg Curl (Lying)", "4 × 12–15", "Strict hamstring curl", "prone"],
+            ["Standing / Seated Calf Raises", "4 × 15–20", "Full stretch & peak", "legs"]
+          ]},
+          { id: "sat", label: "Sat • Conditioning & Core", warmup: "Dynamic mobility.", ex: [
+            ["SkiErg Machine", "1,000 m", "Pace on monitor", "cardio"],
+            ["Hanging Leg Raises & Planks", "4 × 15 / 60s", "Core finisher", "core"]
+          ]}
+        ]
+      }
+    };
+
+    const CARDIO_SCHEDULE = [
+      ["Monday", "Cross Trainer (15–20 min)", "Spin Bike (10–15 min)", "Low-impact full-body warm-up & stamina"],
+      ["Tuesday", "Treadmill Incline (15–20 min)", "Air Rower (10 min)", "Lower-body burn + back & core"],
+      ["Wednesday", "Stair Climber (12–15 min)", "SkiErg (500m Muscle Gain / 1,000m Fat Loss)", "Glutes/legs + upper-body distance finisher"],
+      ["Thursday", "Spin Bike (15–20 min)", "Air Bike Intervals (10 min)", "Heart-rate conditioning & HIIT"],
+      ["Friday", "Air Rower (12–15 min)", "Cross Trainer (15 min)", "Full-body endurance without treadmill fatigue"],
+      ["Saturday", "SkiErg (500m / 1,000m)", "Treadmill + Stair Climber (10 + 10 min)", "Weekend conditioning rotation"]
+    ];
+
+    let activeProg = "beginner";
+    let activeDayIdx = 0;
+    const STORAGE_KEY = "ccg_checklist_v1";
+    const doneMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    function saveDone() { localStorage.setItem(STORAGE_KEY, JSON.stringify(doneMap)); }
+
+    function renderTabs() {
+      document.querySelectorAll(".tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.prog === activeProg);
+      });
+    }
+
+    function render() {
+      renderTabs();
+      const dayBar = document.getElementById("dayBar");
+      const progressBox = document.getElementById("progressBox");
+      const view = document.getElementById("viewContainer");
+
+      if (activeProg === "cardio") {
+        dayBar.style.display = "none";
+        progressBox.style.display = "none";
+        view.innerHTML = `
+          <div class="goal-grid">
+            <div class="goal-card">
+              <h3>Muscle Gain (Cardio + Strength)</h3>
+              <p style="margin:0;color:var(--muted);font-size:0.9rem;">Post-workout: <strong>15–20 min</strong> • SkiErg target: <strong>500 m</strong></p>
+            </div>
+            <div class="goal-card">
+              <h3>Fat Loss (Cardio + Strength)</h3>
+              <p style="margin:0;color:var(--muted);font-size:0.9rem;">Post-workout: <strong>30–35 min</strong> • SkiErg target: <strong>1,000 m</strong></p>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Day</th><th>Primary Machine</th><th>Secondary / Finisher</th><th>Benefit</th></tr></thead>
+              <tbody>
+                ${CARDIO_SCHEDULE.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      dayBar.style.display = "flex";
+      progressBox.style.display = "block";
+      const days = PROGRAMS[activeProg].days;
+      if (activeDayIdx >= days.length) activeDayIdx = 0;
+      const day = days[activeDayIdx];
+
+      dayBar.innerHTML = days.map((d, i) => `
+        <button class="day-btn ${i === activeDayIdx ? "active" : ""}" data-day="${i}">${d.label}</button>
+      `).join("");
+
+      dayBar.querySelectorAll(".day-btn").forEach(b => {
+        b.addEventListener("click", () => { activeDayIdx = Number(b.dataset.day); render(); });
+      });
+
+      const completedCount = day.ex.filter((_, idx) => doneMap[`${activeProg}_${day.id}_${idx}`]).length;
+      const total = day.ex.length;
+      const pct = total ? Math.round((completedCount / total) * 100) : 0;
+      document.getElementById("progressLabel").textContent = `Progress: ${completedCount} / ${total} completed`;
+      document.getElementById("progressPct").textContent = `${pct}%`;
+      document.getElementById("barFill").style.width = `${pct}%`;
+
+      view.innerHTML = `
+        <div class="guide-box"><strong>5-Min Warm-Up &amp; Cooldown:</strong> ${day.warmup}</div>
+        ${day.ex.map((item, idx) => {
+          const key = `${activeProg}_${day.id}_${idx}`;
+          const checked = Boolean(doneMap[key]);
+          return `
+            <div class="ex-card ${checked ? "done" : ""}">
+              <div class="svg-box">${SVG[item[3]] || SVG.chest}</div>
+              <div>
+                <div class="ex-title">${item[0]}</div>
+                <div class="ex-meta">${item[1]}</div>
+                <div class="ex-cue">${item[2]}</div>
+              </div>
+              <label class="check-wrap" title="Mark completed">
+                <input type="checkbox" data-key="${key}" ${checked ? "checked" : ""} />
+              </label>
+            </div>
+          `;
+        }).join("")}
+      `;
+
+      view.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener("change", () => {
+          doneMap[cb.dataset.key] = cb.checked;
+          saveDone();
+          render();
+        });
+      });
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => { activeProg = btn.dataset.prog; render(); });
+    });
+
+    document.getElementById("resetProgBtn").addEventListener("click", () => {
+      const days = PROGRAMS[activeProg]?.days || [];
+      const day = days[activeDayIdx];
+      if (!day) return;
+      day.ex.forEach((_, idx) => delete doneMap[`${activeProg}_${day.id}_${idx}`]);
+      saveDone();
+      render();
+    });
+
+    // Lightweight QR renderer using public QR API fallback + canvas label
+    function drawQr() {
+      const url = window.location.href;
+      document.getElementById("qrUrlText").textContent = url;
+      const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+      document.getElementById("posterQrImg").src = qrApi;
+      const canvas = document.getElementById("qrCanvas");
+      const ctx = canvas.getContext("2d");
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0, canvas.width, canvas.height); };
+      img.onerror = () => {
+        ctx.fillStyle = "#fff"; ctx.fillRect(0,0,210,210);
+        ctx.fillStyle = "#111"; ctx.font = "12px sans-serif";
+        ctx.fillText("Open online to render QR", 35, 105);
+      };
+      img.src = qrApi;
+    }
+
+    const modal = document.getElementById("qrModal");
+    document.getElementById("openQrBtn").addEventListener("click", () => { drawQr(); modal.classList.add("open"); });
+    document.getElementById("closeQrBtn").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("printPosterBtn").addEventListener("click", () => { drawQr(); setTimeout(() => window.print(), 250); });
+
+    render();
+  </script>
+</body>
+</html>
